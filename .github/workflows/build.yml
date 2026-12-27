@@ -1,0 +1,38 @@
+name: Arduino Build
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - '**.ino'
+      - '.github/workflows/build.yml'
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install AVR core
+        run: arduino-cli core install arduino:avr
+
+      - name: Prepare sketches
+        run: |
+          mkdir -p /tmp/sketches/T-80 /tmp/sketches/T-80bluetooth
+          cp T-80.ino /tmp/sketches/T-80/T-80.ino
+          cp T-80bluetooth.ino /tmp/sketches/T-80bluetooth/T-80bluetooth.ino
+
+      - name: Compile T-80.ino (Arduino UNO)
+        run: arduino-cli compile --fqbn arduino:avr:uno /tmp/sketches/T-80
+
+      - name: Compile T-80bluetooth.ino (Arduino UNO)
+        run: arduino-cli compile --fqbn arduino:avr:uno /tmp/sketches/T-80bluetooth

@@ -1,8 +1,8 @@
 # Subfolder docs
 
-This folder just contains the documents for web page about this repository at https://kreier.github.io/T80
+This folder contains the documents for the web page about this repository at https://kreier.github.io/T80
 
-There are two pictures used: robotcar.jpg and sciencefair2019.jpg
+There are two pictures used: `robotcar.jpg` and `sciencefair2019.png`.
 
 ![Robot](robotcar.jpg)
 

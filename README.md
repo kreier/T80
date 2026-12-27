@@ -2,9 +2,10 @@
 
 [![MIT license](https://img.shields.io/github/license/kreier/T80?color=brightgreen)](https://opensource.org/licenses/MIT)
 [![Release](https://img.shields.io/github/v/release/kreier/T80)](https://github.com/kreier/T80/releases)
+[![Arduino Build](https://github.com/kreier/T80/actions/workflows/build.yml/badge.svg)](https://github.com/kreier/T80/actions/workflows/build.yml)
 [![Deploy GitHub Pages](https://github.com/kreier/T80/actions/workflows/pages.yml/badge.svg)](https://github.com/kreier/T80/actions/workflows/pages.yml)
 
-This robot was build and programmed on March 6th, 2019. This is the finished sample:
+This robot was built and programmed on March 6th, 2019. This is the finished sample:
 
 ![Robot](robotcar.jpg)
 
@@ -17,21 +18,47 @@ All materials were ordered at [CỬA HÀNG IC ĐÂY RỒI](https://icdayroi.com/
 3. [Driver motor L298N](https://icdayroi.com/driver-motor-l298n) 29.000₫
 4. [Module thu phát bluetooth HC-05](https://icdayroi.com/module-thu-phat-bluetooth-hc-05) 80.000₫
 
+## Wiring / Pinout
+
+| Arduino UNO | Component | Pin / Notes |
+| --- | --- | --- |
+| Pin 9 | L298N Motor Driver | Motor A input (`IN1`) |
+| Pin 10 | L298N Motor Driver | Motor A input (`IN2`) |
+| Pin 11 | L298N Motor Driver | Motor B input (`IN3`) |
+| Pin 12 | L298N Motor Driver | Motor B input (`IN4`) |
+| Pin 2 | HC-05 Bluetooth | `SoftwareSerial` RX (connect to HC-05 TX) |
+| Pin 3 | HC-05 Bluetooth | `SoftwareSerial` TX (connect to HC-05 RX; 3.3V divider recommended) |
+| VIN / 5V | Power supply | Upgraded from 4×AA (~5.8V) to 2×18650 Li-ion (~8V) |
+| GND | Common ground | Shared across Arduino, L298N, HC-05, and battery pack |
+
 ## Software
 
-Software was written from scratch on March 6th, 2019. For remote control you need the software "asdf" on your Android Smartphone. Once connected to the Bluetooth module you have to configure the the keys:
-- "U" for the up key
-- "D" for the down key
-- "L" for the left key
-- "R" for the right key
+Software was written from scratch on March 6th–8th, 2019:
 
-The software sends automatically a "0" if you release the key and the Arduino stops.
+- [`T-80.ino`](T-80.ino) — Initial L298N motor driver test sketch (cycles pins 9–12).
+- [`T-80bluetooth.ino`](T-80bluetooth.ino) — Full HC-05 Bluetooth remote control sketch.
+
+The HC-05 communicates at `9600` baud in data mode (`38400` baud is the default in AT command mode).
+
+### Bluetooth Commands
+
+| Command | Action | Pin 9 | Pin 10 | Pin 11 | Pin 12 |
+| :---: | --- | :---: | :---: | :---: | :---: |
+| `U` | Forward (Up) | HIGH | — | HIGH | — |
+| `D` | Backward (Down) | — | HIGH | — | HIGH |
+| `L` | Turn Left | HIGH | — | — | HIGH |
+| `R` | Turn Right | — | HIGH | HIGH | — |
+| `0` | Stop | LOW | LOW | LOW | LOW |
+
+> **Note:** The original sketch sets the active pins `HIGH` without clearing previously active pins first. Always send `0` between direction changes (the remote app did this automatically on button release).
+
+For remote control you needed the Android app "asdf" on a smartphone, configured with `U`, `D`, `L`, `R` and automatic `0` on release.
 
 **update 2019/12/20** The remote control software was unfortunately removed from the Google Play Store. It can't be linked here anymore.
 
 ## Known issues
 
-Initally the Arduino, Motor driver L298N and Bluetooth module HC-05 were driven by 4 AA batteries. The provided voltage of 5.8 Volt dropped to 4.3 Volt when the motors were started. This undervoltage for the linear regulator on the bluetooth board could not provide the needed 3.3V for the Bluetooth module and resetted the connection. Therefore the remote no longer worked.
+Initially the Arduino, motor driver L298N, and Bluetooth module HC-05 were driven by 4 AA batteries. The provided voltage of 5.8 Volt dropped to 4.3 Volt when the motors were started. This undervoltage for the linear regulator on the Bluetooth board could not provide the needed 3.3V for the Bluetooth module and reset the connection. Therefore the remote no longer worked.
 
 ### Solution
 
@@ -40,15 +67,15 @@ We upgraded the power supply to two Lithium batteries (8 Volt from two 18650) an
 ## Sciencefair 2019
 <img src="sciencefair2019.png" align="right" width="40%">
 
-This project was the winning project for grade 9 in the AIS Sciencefair 2019! Even the solar panel was provided and soldered by me. And on the morning of March 7th the power source was updated to two Lithium batteries (8 Volt from two 18650) instead of 4 AA batteries. The measurement showed that the 5 Volt from new batteries dropped to 4.3 Volt once the motors were started. This lead to a reset of the bluetooth module, lost connection - and the remote no longer worked.
+This project was the winning project for grade 9 in the AIS Sciencefair 2019! Even the solar panel was provided and soldered by me. And on the morning of March 7th the power source was updated to two Lithium batteries (8 Volt from two 18650) instead of 4 AA batteries. The measurement showed that the 5 Volt from new batteries dropped to 4.3 Volt once the motors were started. This led to a reset of the Bluetooth module, lost connection — and the remote no longer worked.
 
 > https://sites.google.com/ais.edu.vn/sciencefair2019/grade-9
 
-Result of this project: I won! At least it got the most points from the judges against the other 18 projects. More about it [on this website](https://sites.google.com/ais.edu.vn/sciencefair2019/grade-9). Its project 14.
+Result of this project: I won! At least it got the most points from the judges against the other 18 projects. More about it [on this website](https://sites.google.com/ais.edu.vn/sciencefair2019/grade-9). It's project 14.
 
 The code is quite short. Have a look:
 
-```
+```cpp
 // remote robot control with bluetooth
 #include <SoftwareSerial.h>
 
@@ -97,5 +124,4 @@ void loop() {
 }
 ```
 
-Details for the code can be found in the [Wiki](https://github.com/kreier/T80/wiki). 
-
+Details for the code can be found in the [Wiki](https://github.com/kreier/T80/wiki).

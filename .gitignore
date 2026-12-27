@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# Arduino build artifacts
+*.hex
+*.elf
+*.bin
+*.o
+*.d
+*.map
+*.eep
+build/
+
+# PlatformIO / VS Code / IDEs
+.pio/
+.vscode/
+.idea/
+
+# Jekyll / GitHub Pages local builds
+_site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+vendor/
